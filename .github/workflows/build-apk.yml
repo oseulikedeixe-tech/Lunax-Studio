@@ -1,4 +1,4 @@
-name: Gerar APK Android - Lunax Studio v1.1
+name: Gerar APK Android - Lunax Studio v1.2
 
 on:
   push:
@@ -13,7 +13,6 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
@@ -27,13 +26,14 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
-      - name: Extrair projeto
+      - name: Extrair projeto atualizado
         run: |
           unzip -q Lunax-Studio-Android-Pronto.zip -d extracted
           test -f extracted/lunax-studio/package.json
           test -f extracted/lunax-studio/public/assets/index-DLLRq1Vd.js
+          test -f extracted/lunax-studio/android-src/FileSaverPlugin.java
 
       - name: Instalar dependências
         working-directory: extracted/lunax-studio
@@ -46,6 +46,14 @@ jobs:
       - name: Criar projeto Android
         working-directory: extracted/lunax-studio
         run: npx cap add android
+
+      - name: Aplicar ícones e recursos Android
+        working-directory: extracted/lunax-studio
+        run: |
+          cp -R android-res/. android/app/src/main/res/
+          mkdir -p android/app/src/main/java/com/lunaxstudio/app
+          cp android-src/MainActivity.java android/app/src/main/java/com/lunaxstudio/app/MainActivity.java
+          cp android-src/FileSaverPlugin.java android/app/src/main/java/com/lunaxstudio/app/FileSaverPlugin.java
 
       - name: Sincronizar Android
         working-directory: extracted/lunax-studio
@@ -60,7 +68,7 @@ jobs:
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Lunax-Studio-APK-Debug-v1.1
+          name: Lunax-Studio-APK-v1.2
           path: extracted/lunax-studio/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
