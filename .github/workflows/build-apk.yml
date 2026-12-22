@@ -1,4 +1,4 @@
-name: Gerar APK Android - Lunax Studio v1.1 preservado
+name: Gerar APK Android - Lunax Studio v1.1
 
 on:
   push:
@@ -13,22 +13,23 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Preparar Node.js e Java
+      - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - uses: actions/setup-java@v4
+      - name: Preparar Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
-      - name: Extrair projeto reconstruído
+      - name: Extrair projeto
         run: |
           unzip -q Lunax-Studio-Android-Pronto.zip -d extracted
           test -f extracted/lunax-studio/package.json
@@ -38,7 +39,7 @@ jobs:
         working-directory: extracted/lunax-studio
         run: npm install
 
-      - name: Preparar arquivos web originais do APK v1.1
+      - name: Preparar arquivos web
         working-directory: extracted/lunax-studio
         run: npm run copy-web
 
@@ -46,17 +47,17 @@ jobs:
         working-directory: extracted/lunax-studio
         run: npx cap add android
 
-      - name: Sincronizar recursos Android
+      - name: Sincronizar Android
         working-directory: extracted/lunax-studio
         run: npx cap sync android
 
-      - name: Compilar APK Debug
+      - name: Compilar APK
         working-directory: extracted/lunax-studio/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Disponibilizar APK para download
+      - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Lunax-Studio-APK-Debug-v1.1
