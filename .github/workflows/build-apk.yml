@@ -22,17 +22,21 @@ jobs:
         with:
           node-version: 20
 
-      - name: Preparar Java
-        uses: actions/setup-java@v4
+      # Capacitor Android 7.4.3 exige Java 21.
+      - name: Preparar Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Extrair projeto atualizado
+        shell: bash
         run: |
+          set -euo pipefail
           unzip -q Lunax-Studio-Android-Pronto.zip -d extracted
           test -f extracted/lunax-studio/package.json
-          test -f extracted/lunax-studio/public/assets/index-DLLRq1Vd.js
+          test -d extracted/lunax-studio/public/assets
+          compgen -G 'extracted/lunax-studio/public/assets/index-*.js' > /dev/null
           test -f extracted/lunax-studio/android-src/FileSaverPlugin.java
 
       - name: Instalar dependências
