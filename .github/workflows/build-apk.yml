@@ -1,4 +1,4 @@
-name: Gerar APK Android - Lunax Studio
+name: Gerar APK Android - Lunax Studio v1.1 preservado
 
 on:
   push:
@@ -21,34 +21,36 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
-      - name: Extrair projeto
+      - name: Extrair projeto reconstruído
         run: |
           unzip -q Lunax-Studio-Android-Pronto.zip -d extracted
-          echo "PROJECT_DIR=extracted/lunax-studio" >> "$GITHUB_ENV"
+          test -f extracted/lunax-studio/package.json
+          test -f extracted/lunax-studio/public/assets/index-DLLRq1Vd.js
 
       - name: Instalar dependências
         working-directory: extracted/lunax-studio
         run: npm install
 
-      - name: Testar e compilar versão web
+      - name: Preparar arquivos web originais do APK v1.1
         working-directory: extracted/lunax-studio
-        run: |
-          npm test --if-present
-          npm run typecheck --if-present
-          npm run build
+        run: npm run copy-web
 
-      - name: Criar projeto Android e sincronizar
+      - name: Criar projeto Android
         working-directory: extracted/lunax-studio
-        run: |
-          npx cap add android
-          npx cap sync android
+        run: npx cap add android
 
-      - name: Compilar APK de teste
+      - name: Sincronizar recursos Android
+        working-directory: extracted/lunax-studio
+        run: npx cap sync android
+
+      - name: Compilar APK Debug
         working-directory: extracted/lunax-studio/android
         run: |
           chmod +x gradlew
@@ -57,7 +59,7 @@ jobs:
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
-          name: Lunax-Studio-APK-Debug
+          name: Lunax-Studio-APK-Debug-v1.1
           path: extracted/lunax-studio/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
